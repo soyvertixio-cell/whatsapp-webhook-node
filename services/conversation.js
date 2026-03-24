@@ -16,25 +16,13 @@ const Cache = require('./redis');
 
 
 function sendTryOutDemoMessage(messageId, senderPhoneNumberId, recipientPhoneNumber, messageBody) {
-  return GraphApi.messageWithInteractiveReply(
+  const welcomeMessage = "¡Hola! 👋 Bienvenido a MóvilPro La Serena. 🚖\n\nSi ya nos indicaste tu dirección de origen 📍 y tu destino 🏁, no te preocupes, en unos minutos un operador gestionará tu cotización y te daremos respuesta por aquí. ⏱️\n\n¡Gracias por preferirnos!";
+
+  return GraphApi.messageWithText(
     messageId,
     senderPhoneNumberId,
     recipientPhoneNumber,
-    messageBody,
-    [
-      {
-        id: constants.REPLY_INTERACTIVE_MEDIA_ID,
-        title: constants.REPLY_INTERACTIVE_WITH_MEDIA_CTA,
-      },
-      {
-        id: constants.REPLY_MEDIA_CAROUSEL_ID,
-        title: constants.REPLY_MEDIA_CARD_CAROUSEL_CTA,
-      },
-      {
-        id: constants.REPLY_OFFER_ID,
-        title: constants.REPLY_OFFER_CTA,
-      }
-    ]
+    welcomeMessage
   );
 }
 
