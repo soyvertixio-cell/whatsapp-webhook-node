@@ -14,14 +14,13 @@ require("dotenv").config();
 const ENV_VARS = [
   "ACCESS_TOKEN",
   "APP_SECRET",
-  "VERIFY_TOKEN",
-  "REDIS_HOST",
-  "REDIS_PORT"
+  "VERIFY_TOKEN"
 ];
 
 module.exports = Object.freeze({
   // Application information
   appSecret: process.env.APP_SECRET,
+  appId: process.env.APP_ID,
   accessToken: process.env.ACCESS_TOKEN,
   verifyToken: process.env.VERIFY_TOKEN,
 

@@ -30,6 +30,7 @@ app.use(json({ verify: verifyRequestSignature }));
 
 // Handle webhook verification handshake
 app.get("/webhook", function (req, res) {
+  console.log("Incoming webhook verification request:", req.query);
   if (
     req.query["hub.mode"] != "subscribe" ||
     req.query["hub.verify_token"] != config.verifyToken
@@ -43,31 +44,35 @@ app.get("/webhook", function (req, res) {
 
 // Handle incoming messages
 app.post('/webhook', (req, res) => {
-  console.log(req.body);
+  console.log("Incoming webhook POST data:", JSON.stringify(req.body, null, 2));
 
-  if (req.body.object === "whatsapp_business_account") {
-    req.body.entry.forEach(entry => {
-      entry.changes.forEach(change => {
-        const value = change.value;
-        if (value) {
-          const senderPhoneNumberId = value.metadata.phone_number_id;
+  try {
+    if (req.body.object === "whatsapp_business_account") {
+      req.body.entry.forEach(entry => {
+        entry.changes.forEach(change => {
+          const value = change.value;
+          if (value) {
+            const senderPhoneNumberId = value.metadata.phone_number_id;
 
-          if (value.statuses) {
-            value.statuses.forEach(status => {
-              // Handle message status updates
-              Conversation.handleStatus(senderPhoneNumberId, status);
-            });
+            if (value.statuses) {
+              value.statuses.forEach(status => {
+                console.log("Processing status update...");
+                Conversation.handleStatus(senderPhoneNumberId, status);
+              });
+            }
+
+            if (value.messages) {
+              value.messages.forEach(rawMessage => {
+                console.log("Processing message...");
+                Conversation.handleMessage(senderPhoneNumberId, rawMessage);
+              });
+            }
           }
-
-          if (value.messages) {
-            value.messages.forEach(rawMessage => {
-              // Respond to message
-              Conversation.handleMessage(senderPhoneNumberId, rawMessage);
-            });
-          }
-        }
+        });
       });
-    });
+    }
+  } catch (err) {
+    console.error("Error processing webhook:", err);
   }
 
   res.status(200).send('EVENT_RECEIVED');
@@ -100,8 +105,10 @@ function verifyRequestSignature(req, res, buf) {
       .update(buf)
       .digest("hex");
     if (signatureHash != expectedHash) {
+      console.error("Signature mismatch! Expected:", expectedHash, "but received:", signatureHash);
       throw new Error("Couldn't validate the request signature.");
     }
+    console.log("Signature validated successfully!");
   }
 }
 

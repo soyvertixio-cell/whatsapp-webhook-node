@@ -10,7 +10,7 @@
 const { FacebookAdsApi } = require('facebook-nodejs-business-sdk');
 const config = require("./config");
 
-const api = new FacebookAdsApi(config.accessToken);
+const api = FacebookAdsApi.init(config.accessToken);
 
 module.exports = class GraphApi {
   static async #makeApiCall(messageId, senderPhoneNumberId, requestBody) {
